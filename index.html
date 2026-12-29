@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robert - Thông tin Rostudio</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: system-ui, sans-serif; background: #0f1226; color: #fff; line-height: 1.6; }
+  header { position: sticky; top: 0; background: #171b38; padding: 14px 16px; font-size: 22px; font-weight: 800; color: #5ee7ff; }
+  section { padding: 48px 20px; max-width: 700px; margin: auto; text-align: center; }
+  .dau { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
+  h1 { font-size: 30px; margin-bottom: 16px; }
+  h2 { margin-bottom: 16px; color: #5ee7ff; }
+  p { color: #cfd3f5; margin-bottom: 16px; }
+  .the { background: #1d2246; border-radius: 16px; padding: 20px; margin-bottom: 14px; }
+  .nut { display: inline-block; border: none; border-radius: 40px; padding: 16px 36px; font-size: 18px; font-weight: 700; cursor: pointer; text-decoration: none; background: linear-gradient(90deg, #5ee7ff, #8b7bff); color: #0f1226; }
+  footer { text-align: center; padding: 20px; color: #8f94bd; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>Robert</header>
+
+<section class="dau">
+  <h1>Xin chào! Đây là nơi về thông tin Rostudio nhé 👋</h1>
+  <p>Rostudio là một ứng dụng làm game trên Robert, nơi mà các bạn có thể tạo ra một con game của riêng mình.</p>
+  <p>Kéo xuống dưới để tải Rostudio nhé!</p>
+  <div><a class="nut" href="#tai">Kéo xuống ⬇</a></div>
+</section>
+
+<section>
+  <h2>Bạn làm được gì với Rostudio?</h2>
+  <div class="the">🎮 Tạo con game của riêng bạn</div>
+  <div class="the">🧱 Xây dựng thế giới theo ý thích</div>
+  <div class="the">🚀 Thỏa sức sáng tạo</div>
+</section>
+
+<section id="tai">
+  <h2>Tải Rostudio</h2>
+  <p>Bấm nút bên dưới để tải về máy.</p>
+  <a class="nut" id="nutTai" href="#tai">⬇ Tải Rostudio</a>
+</section>
+
+<footer>Robert © 2026</footer>
+
+<script>
+  // DÁN TÊN FILE HOẶC LINK TẢI TRỰC TIẾP VÀO GIỮA HAI DẤU NHÁY
+  // Ví dụ: "Rostudio.apk" (file để cùng thư mục với index.html)
+  const LINK_TAI = "https://github.com/hvvoh80-collab/ROSTUDIO-/releases/download/V1/Rostudio.apk";
+
+  const nut = document.getElementById("nutTai");
+  if (LINK_TAI) {
+    nut.href = LINK_TAI;
+    nut.setAttribute("download", "");
+  } else {
+    nut.addEventListener("click", function (e) {
+      e.preventDefault();
+      alert("Chưa có file tải. Hãy thêm link vào LINK_TAI trong code.");
+    });
+  }
+</script>
+</body>
+</html>
