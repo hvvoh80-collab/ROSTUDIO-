@@ -5,23 +5,101 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robert - Thông tin Rostudio</title>
 <style>
+  :root {
+    --nen: linear-gradient(160deg, #0f1226, #1a2050);
+    --thanh: #171b38; --the: #1d2246; --vien: #3a4180;
+    --chu: #ffffff; --phu: #cfd3f5;
+    --nhan: #5ee7ff; --nhan2: #8b7bff; --chuNut: #0f1226;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { font-family: system-ui, sans-serif; background: #0f1226; color: #fff; line-height: 1.6; }
-  header { position: sticky; top: 0; background: #171b38; padding: 14px 16px; font-size: 22px; font-weight: 800; color: #5ee7ff; }
-  section { padding: 48px 20px; max-width: 700px; margin: auto; text-align: center; }
+  body { font-family: system-ui, sans-serif; color: var(--chu); line-height: 1.6; min-height: 100vh; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--nen); }
+  button { font-family: inherit; cursor: pointer; color: var(--chu); }
+  .thanh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; background: var(--thanh); padding: 10px 16px; font-size: 21px; font-weight: 800; color: var(--nhan); }
+  .nut-menu { background: none; border: none; font-size: 28px; padding: 4px 8px; }
+  section { padding: 48px 20px; max-width: 700px; margin: auto; text-align: center; scroll-margin-top: 64px; }
   .dau { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
   h1 { font-size: 30px; margin-bottom: 16px; }
-  h2 { margin-bottom: 16px; color: #5ee7ff; }
-  p { color: #cfd3f5; margin-bottom: 16px; }
-  .the { background: #1d2246; border-radius: 16px; padding: 20px; margin-bottom: 14px; }
-  .nut { display: inline-block; border: none; border-radius: 40px; padding: 16px 36px; font-size: 18px; font-weight: 700; cursor: pointer; text-decoration: none; background: linear-gradient(90deg, #5ee7ff, #8b7bff); color: #0f1226; }
-  footer { text-align: center; padding: 20px; color: #8f94bd; font-size: 14px; }
+  h2 { margin-bottom: 16px; color: var(--nhan); }
+  p { color: var(--phu); margin-bottom: 16px; }
+  .cac-the { display: grid; gap: 14px; }
+  .the { background: var(--the); border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px #0003; }
+  .nut { display: inline-block; border: none; border-radius: 40px; padding: 16px 36px; font-size: 18px; font-weight: 700; text-decoration: none; background: linear-gradient(90deg, var(--nhan), var(--nhan2)); color: var(--chuNut); box-shadow: 0 8px 24px #0004; }
+  footer { text-align: center; padding: 20px; color: var(--phu); font-size: 14px; }
+
+  /* Menu bên trái */
+  .nen-mo { position: fixed; inset: 0; background: #0009; z-index: 5; display: none; }
+  .nen-mo.mo { display: block; }
+  nav { position: fixed; top: 0; bottom: 0; left: 0; width: 270px; max-width: 80%; z-index: 6; background: var(--thanh); padding: 20px 14px; transform: translateX(-100%); visibility: hidden; transition: .25s; }
+  nav.mo { transform: none; visibility: visible; }
+  nav button, .muc { display: block; width: 100%; text-align: left; background: var(--the); border: 1px solid var(--vien); border-radius: 14px; padding: 15px; margin-bottom: 12px; font-size: 17px; }
+
+  /* Màn hình đầy đủ */
+  .man-hinh { position: fixed; inset: 0; z-index: 4; background: var(--nen); overflow-y: auto; display: none; }
+  .man-hinh.mo { display: block; animation: hien .3s; }
+  @keyframes hien { from { opacity: 0; transform: translateY(14px); } }
+  .khung { max-width: 900px; margin: auto; padding: 16px; }
+
+  /* Cập nhật: nút bên trái, nội dung bên phải */
+  .hai-cot { display: grid; grid-template-columns: 130px 1fr; gap: 14px; align-items: start; }
+  .phien-ban button { display: block; width: 100%; background: var(--the); border: 2px solid var(--vien); border-radius: 12px; padding: 13px 6px; margin-bottom: 10px; font-size: 15px; }
+  .phien-ban button.chon { background: var(--nhan); color: var(--chuNut); border-color: var(--nhan); }
+  #noiDung { white-space: pre-line; overflow-wrap: anywhere; }
+
+  /* Danh sách màu */
+  #dsMau { display: none; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 14px; }
+  #dsMau.mo { display: grid; animation: hien .3s; }
+  .mau { height: 110px; border-radius: 18px; border: 3px solid transparent; font-size: 16px; font-weight: 700; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; box-shadow: 0 8px 20px #0005; }
+  .mau i { width: 60%; height: 12px; border-radius: 12px; }
+  .mau.chon { border-color: var(--chu); transform: scale(1.03); }
+
+  /* iPad, laptop, PC */
+  @media (min-width: 768px) {
+    section { max-width: 960px; }
+    .dau { max-width: 800px; }
+    h1 { font-size: 44px; }
+    p { font-size: 19px; }
+    .cac-the { grid-template-columns: repeat(3, 1fr); }
+    .hai-cot { grid-template-columns: 220px 1fr; }
+    #dsMau { grid-template-columns: repeat(4, 1fr); }
+  }
 </style>
 </head>
 <body>
 
-<header>Robert</header>
+<header class="thanh">
+  <button class="nut-menu moMenu" aria-label="Mở menu">☰</button>
+  Robert
+</header>
+
+<div class="nen-mo" id="nenMo"></div>
+<nav id="menu">
+  <button data-man="">🏠 Trang chủ</button>
+  <button data-man="manCapNhat">📰 Thông tin cập nhật</button>
+  <button data-man="manCaiDat">⚙️ Cài đặt</button>
+</nav>
+
+<div class="man-hinh" id="manCapNhat">
+  <div class="thanh"><button class="nut-menu moMenu" aria-label="Mở menu">☰</button>Thông tin cập nhật</div>
+  <div class="khung hai-cot">
+    <div class="phien-ban" id="dsPhienBan"></div>
+    <div class="the" id="noiDung"></div>
+  </div>
+</div>
+
+<div class="man-hinh" id="manCaiDat">
+  <div class="thanh"><button class="nut-menu moMenu" aria-label="Mở menu">☰</button>Cài đặt</div>
+  <div class="khung">
+    <button class="muc" id="nutDoiMau">🎨 Đổi giao diện ▾</button>
+    <div id="dsMau"></div>
+    <button class="muc" data-man="manThongTin">ℹ️ Thông tin</button>
+  </div>
+</div>
+
+<div class="man-hinh" id="manThongTin">
+  <div class="thanh"><button class="nut-menu moMenu" aria-label="Mở menu">☰</button>Thông tin</div>
+</div>
 
 <section class="dau">
   <h1>Xin chào! Đây là nơi về thông tin Rostudio nhé 👋</h1>
@@ -32,34 +110,102 @@
 
 <section>
   <h2>Bạn làm được gì với Rostudio?</h2>
-  <div class="the">🎮 Tạo con game của riêng bạn</div>
-  <div class="the">🧱 Xây dựng thế giới theo ý thích</div>
-  <div class="the">🚀 Thỏa sức sáng tạo</div>
+  <div class="cac-the">
+    <div class="the">🎮 Tạo con game của riêng bạn</div>
+    <div class="the">🧱 Xây dựng thế giới theo ý thích</div>
+    <div class="the">🚀 Thỏa sức sáng tạo</div>
+  </div>
 </section>
 
 <section id="tai">
   <h2>Tải Rostudio</h2>
   <p>Bấm nút bên dưới để tải về máy.</p>
-  <a class="nut" id="nutTai" href="#tai">⬇ Tải Rostudio</a>
+  <a class="nut" href="https://github.com/hvvoh80-collab/ROSTUDIO-/releases/latest/download/Rostudio.apk">⬇ Tải Rostudio</a>
 </section>
 
 <footer>Robert © 2026</footer>
 
 <script>
-  // DÁN TÊN FILE HOẶC LINK TẢI TRỰC TIẾP VÀO GIỮA HAI DẤU NHÁY
-  // Ví dụ: "Rostudio.apk" (file để cùng thư mục với index.html)
-  const LINK_TAI = "https://github.com/hvvoh80-collab/ROSTUDIO-/releases/latest/download/Rostudio.apk";
+  // SỬA THÔNG TIN CẬP NHẬT Ở ĐÂY
+  const CAP_NHAT = {
+    "1.0": `- Phiên bản đầu tiên của Rostudio`,
+    "1.5": `- Nội dung cập nhật 1.5 (đang soạn)`,
+    "2.0": `- Nội dung cập nhật 2.0 (đang soạn)`,
+    "2.5": `- Nội dung cập nhật 2.5 (đang soạn)`
+  };
 
-  const nut = document.getElementById("nutTai");
-  if (LINK_TAI) {
-    nut.href = LINK_TAI;
-    nut.setAttribute("download", "");
-  } else {
-    nut.addEventListener("click", function (e) {
-      e.preventDefault();
-      alert("Chưa có file tải. Hãy thêm link vào LINK_TAI trong code.");
-    });
+  // Màu: nền 1, nền 2, thanh, thẻ, viền, chữ, chữ phụ, màu nhấn 1, màu nhấn 2, chữ trên nút
+  const MAU = {
+    "Đêm xanh":   ["#0f1226","#1a2050","#171b38","#1d2246","#3a4180","#fff","#cfd3f5","#5ee7ff","#8b7bff","#0f1226"],
+    "Ngân hà":    ["#14072b","#3b1568","#1e0c3d","#2d1557","#6b3fa8","#fff","#e2d4ff","#d58bff","#ff7ac8","#14072b"],
+    "Hoàng hôn":  ["#2b0f2e","#8a2f3c","#3a1433","#4d1c3a","#a0485a","#fff","#ffd9cc","#ffb347","#ff6f91","#2b0f2e"],
+    "Rừng xanh":  ["#06201a","#11503a","#0a2c22","#123d2f","#2f7a5c","#fff","#cdeedd","#7dffb0","#d4ff6a","#06201a"],
+    "Đại dương":  ["#031a33","#05637a","#062744","#0a3654","#1f7f99","#fff","#c8f1fa","#4ff5e0","#4db8ff","#031a33"],
+    "Vàng đen":   ["#0b0b0d","#242018","#141316","#1e1c1a","#6e5a26","#fff","#e8ddc0","#ffd76a","#c99a2e","#0b0b0d"],
+    "Kẹo ngọt":   ["#ffe3f1","#dcebff","#fff","#fff","#f3b6d6","#3a2342","#6b4f74","#ff8cc6","#9fc4ff","#2b1633"],
+    "Trời sáng":  ["#f7faff","#dbe9ff","#fff","#fff","#b9cdf0","#14213d","#44557a","#4d9bff","#7ee0ff","#08152e"]
+  };
+  const BIEN = ["--thanh","--the","--vien","--chu","--phu","--nhan","--nhan2","--chuNut"];
+
+  const lay = id => document.getElementById(id);
+  const tatCa = s => document.querySelectorAll(s);
+
+  function dongMoMenu(mo) {
+    lay("menu").classList.toggle("mo", mo);
+    lay("nenMo").classList.toggle("mo", mo);
   }
+  function moManHinh(id) {
+    dongMoMenu(false);
+    tatCa(".man-hinh").forEach(m => m.classList.toggle("mo", m.id === id));
+    document.body.style.overflow = id ? "hidden" : "";
+    if (!id) window.scrollTo(0, 0);
+  }
+
+  tatCa(".moMenu").forEach(n => n.onclick = () => dongMoMenu(true));
+  lay("nenMo").onclick = () => dongMoMenu(false);
+  tatCa("[data-man]").forEach(n => n.onclick = () => moManHinh(n.dataset.man));
+
+  // Nút phiên bản
+  Object.keys(CAP_NHAT).sort().forEach(so => {
+    const nut = document.createElement("button");
+    nut.textContent = "Cập nhật " + so;
+    nut.onclick = () => {
+      tatCa("#dsPhienBan button").forEach(b => b.classList.toggle("chon", b === nut));
+      lay("noiDung").textContent = CAP_NHAT[so];
+    };
+    lay("dsPhienBan").appendChild(nut);
+  });
+  lay("dsPhienBan").firstChild.click();
+
+  // Đổi giao diện
+  function doiMau(ten) {
+    if (!MAU[ten]) return;
+    const [a, b, ...con] = MAU[ten];
+    const goc = document.documentElement.style;
+    goc.setProperty("--nen", `linear-gradient(160deg, ${a}, ${b})`);
+    BIEN.forEach((bien, i) => goc.setProperty(bien, con[i]));
+    tatCa(".mau").forEach(m => m.classList.toggle("chon", m.dataset.ten === ten));
+    try { localStorage.setItem("giaoDien", ten); } catch (e) {}
+  }
+
+  Object.entries(MAU).forEach(([ten, m]) => {
+    const nut = document.createElement("button");
+    nut.className = "mau";
+    nut.dataset.ten = ten;
+    nut.style.background = `linear-gradient(160deg, ${m[0]}, ${m[1]})`;
+    nut.style.color = m[5];
+    nut.textContent = ten;
+    const vach = document.createElement("i");
+    vach.style.background = `linear-gradient(90deg, ${m[7]}, ${m[8]})`;
+    nut.appendChild(vach);
+    nut.onclick = () => doiMau(ten);
+    lay("dsMau").appendChild(nut);
+  });
+  lay("nutDoiMau").onclick = () => lay("dsMau").classList.toggle("mo");
+
+  let daLuu = "Đêm xanh";
+  try { daLuu = localStorage.getItem("giaoDien") || daLuu; } catch (e) {}
+  doiMau(daLuu);
 </script>
 </body>
 </html>
