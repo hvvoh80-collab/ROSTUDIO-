@@ -41,10 +41,13 @@
   @keyframes hien { from { opacity: 0; transform: translateY(14px); } }
   .khung { max-width: 900px; margin: auto; padding: 16px; }
 
-  /* Cập nhật: nút bên trái, nội dung bên phải */
-  .hai-cot { display: grid; grid-template-columns: 130px 1fr; gap: 14px; align-items: start; }
-  .phien-ban button { display: block; width: 100%; background: var(--the); border: 2px solid var(--vien); border-radius: 12px; padding: 13px 6px; margin-bottom: 10px; font-size: 15px; }
-  .phien-ban button.chon { background: var(--nhan); color: var(--chuNut); border-color: var(--nhan); }
+  /* Cập nhật: danh sách cuộn bên trái, nội dung bên phải */
+  .hai-cot { display: grid; grid-template-columns: 140px 1fr; gap: 14px; align-items: start; }
+  .phien-ban { max-height: 65vh; overflow-y: scroll; overscroll-behavior: contain; padding: 8px; border: 2px solid var(--nhan); border-radius: 16px; scrollbar-width: thin; scrollbar-color: var(--nhan) transparent; }
+  .phien-ban button { display: block; width: 100%; background: linear-gradient(135deg, var(--nhan), var(--nhan2)); color: var(--chuNut); border: 3px solid transparent; border-radius: 12px; padding: 12px 4px; margin-bottom: 10px; font-size: 15px; font-weight: 700; opacity: .65; }
+  .phien-ban button:last-child { margin-bottom: 0; }
+  .phien-ban button.chon { opacity: 1; border-color: var(--chu); }
+  .nhan-moi { display: block; width: fit-content; margin: 6px auto 0; background: #e0245e; color: #fff; border-radius: 20px; padding: 1px 8px; font-size: 10px; }
   #noiDung { white-space: pre-line; overflow-wrap: anywhere; }
 
   /* Danh sách màu */
@@ -53,6 +56,17 @@
   .mau { height: 110px; border-radius: 18px; border: 3px solid transparent; font-size: 16px; font-weight: 700; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; box-shadow: 0 8px 20px #0005; }
   .mau i { width: 60%; height: 12px; border-radius: 12px; }
   .mau.chon { border-color: var(--chu); transform: scale(1.03); }
+
+  /* Discord, thông báo, đếm ngược */
+  .discord { position: fixed; right: 16px; bottom: 16px; z-index: 4; width: 56px; height: 56px; padding: 0; border: none; background: none; border-radius: 14px; box-shadow: 0 8px 24px #0007; }
+  .discord img { display: block; width: 100%; height: 100%; border-radius: 14px; }
+  .thong-bao { position: fixed; left: 50%; top: 50%; z-index: 7; width: min(320px, 85vw); padding: 22px; text-align: center; font-size: 18px; font-weight: 700; background: var(--the); border: 2px solid var(--nhan); border-radius: 20px; box-shadow: 0 16px 50px #0009; opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(.9); transition: .35s; }
+  .thong-bao.mo { opacity: 1; visibility: visible; transform: translate(-50%, -50%); }
+  #trangThai { margin-top: 18px; min-height: 30px; }
+  #trangThai a { color: var(--nhan); }
+  .nut:disabled { opacity: .6; cursor: wait; }
+  .khung { padding-bottom: 90px; }
+  footer { padding-bottom: 90px; }
 
   /* iPad, laptop, PC */
   @media (min-width: 768px) {
@@ -120,19 +134,26 @@
 <section id="tai">
   <h2>Tải Rostudio</h2>
   <p>Bấm nút bên dưới để tải về máy.</p>
-  <a class="nut" href="https://github.com/hvvoh80-collab/ROSTUDIO-/releases/latest/download/Rostudio.apk">⬇ Tải Rostudio</a>
+  <button class="nut" id="nutTai">⬇ Tải Rostudio</button>
+  <p id="trangThai" role="status"></p>
 </section>
 
 <footer>Robert © 2026</footer>
 
+<button class="discord" id="nutDiscord" aria-label="Discord"><img alt="Discord" src="data:image/png;base64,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"></button>
+<div class="thong-bao" id="thongBao" role="alert"></div>
+
 <script>
-  // SỬA THÔNG TIN CẬP NHẬT Ở ĐÂY
+  // THÔNG TIN CẬP NHẬT. Bản phát hành mới trên GitHub (tag dạng V2.0) sẽ tự thêm vào.
   const CAP_NHAT = {
     "1.0": `- Phiên bản đầu tiên của Rostudio`,
-    "1.5": `- Nội dung cập nhật 1.5 (đang soạn)`,
-    "2.0": `- Nội dung cập nhật 2.0 (đang soạn)`,
-    "2.5": `- Nội dung cập nhật 2.5 (đang soạn)`
+    "1.5": `Cập nhật trang web:
+- Thêm nút Discord
+- Đếm ngược 5 giây khi tải Rostudio
+- Phiên bản mới nhất nằm trên cùng`
   };
+  const KHO = "hvvoh80-collab/ROSTUDIO-";
+  const LINK_TAI = `https://github.com/${KHO}/releases/latest/download/Rostudio.apk`;
 
   // Màu: nền 1, nền 2, thanh, thẻ, viền, chữ, chữ phụ, màu nhấn 1, màu nhấn 2, chữ trên nút
   const MAU = {
@@ -165,17 +186,124 @@
   lay("nenMo").onclick = () => dongMoMenu(false);
   tatCa("[data-man]").forEach(n => n.onclick = () => moManHinh(n.dataset.man));
 
-  // Nút phiên bản
-  Object.keys(CAP_NHAT).sort().forEach(so => {
-    const nut = document.createElement("button");
-    nut.textContent = "Cập nhật " + so;
-    nut.onclick = () => {
-      tatCa("#dsPhienBan button").forEach(b => b.classList.toggle("chon", b === nut));
-      lay("noiDung").textContent = CAP_NHAT[so];
-    };
-    lay("dsPhienBan").appendChild(nut);
-  });
-  lay("dsPhienBan").firstChild.click();
+  // Nút phiên bản: mới nhất luôn ở trên cùng
+  let dangXem = null;
+  function veDanhSach() {
+    const ds = Object.keys(CAP_NHAT).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    const chon = dangXem || ds[0];
+    lay("dsPhienBan").textContent = "";
+    ds.forEach((so, i) => {
+      const nut = document.createElement("button");
+      nut.textContent = "Cập nhật " + so;
+      if (i === 0) {
+        const nhan = document.createElement("span");
+        nhan.className = "nhan-moi";
+        nhan.textContent = "CẬP NHẬT MỚI";
+        nut.appendChild(nhan);
+      }
+      const xem = () => {
+        tatCa("#dsPhienBan button").forEach(b => b.classList.toggle("chon", b === nut));
+        lay("noiDung").textContent = CAP_NHAT[so];
+      };
+      nut.onclick = () => { dangXem = so; xem(); };
+      lay("dsPhienBan").appendChild(nut);
+      if (so === chon) xem();
+    });
+  }
+  veDanhSach();
+
+  // Tự thêm phiên bản từ GitHub Releases
+  fetch(`https://api.github.com/repos/${KHO}/releases?per_page=100`)
+    .then(r => r.ok ? r.json() : [])
+    .then(ds => {
+      ds.forEach(bp => {
+        const khop = /^v?(\d+(\.\d+)*)$/i.exec(bp.tag_name);
+        if (!khop || bp.draft || bp.prerelease) return;
+        const so = khop[1].includes(".") ? khop[1] : khop[1] + ".0";
+        const chu = (bp.body || "").trim();
+        if (chu) CAP_NHAT[so] = chu;
+        else if (!CAP_NHAT[so]) CAP_NHAT[so] = "- Chưa có mô tả cho phiên bản này";
+      });
+      veDanhSach();
+    })
+    .catch(() => {});
+
+  // Thông báo giữa màn hình
+  let henTat;
+  function thongBao(chu) {
+    const o = lay("thongBao");
+    o.textContent = chu;
+    o.classList.add("mo");
+    clearTimeout(henTat);
+    henTat = setTimeout(() => o.classList.remove("mo"), 3000);
+  }
+  lay("thongBao").onclick = () => lay("thongBao").classList.remove("mo");
+  lay("nutDiscord").onclick = () => thongBao("Hiện tại chưa có Discord. Vui lòng chờ cho đến khi chúng tôi có Discord!");
+
+  // Tải Rostudio
+  const cho = ms => new Promise(xong => setTimeout(xong, ms));
+
+  function bamLink(url, tenFile) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = tenFile;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  // Cách 1: file nằm cùng chỗ với trang web -> biết chắc tải xong hay lỗi
+  async function taiTrucTiep() {
+    let r;
+    try { r = await fetch("Rostudio.apk"); } catch (e) { return false; }
+    if (!r.ok || (r.headers.get("content-type") || "").includes("text/html")) return false;
+    lay("trangThai").textContent = "Đang nhận file, vui lòng chờ...";
+    const file = await r.blob();   // lỗi giữa chừng sẽ báo lỗi
+    const url = URL.createObjectURL(file);
+    bamLink(url, "Rostudio.apk");
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return true;
+  }
+
+  // Cách 2: file ở GitHub Releases -> kiểm tra có file thật rồi giao cho trình duyệt tải
+  async function linkGitHub() {
+    const r = await fetch(`https://api.github.com/repos/${KHO}/releases/latest`);
+    if (r.status === 404) throw new Error("Chưa có bản phát hành nào.");
+    if (!r.ok) return LINK_TAI;    // GitHub giới hạn số lần kiểm tra, vẫn thử link
+    const bp = await r.json();
+    const f = (bp.assets || []).find(x => x.name === "Rostudio.apk");
+    if (!f) throw new Error("Không tìm thấy file Rostudio.apk trong bản phát hành.");
+    return f.browser_download_url;
+  }
+
+  lay("nutTai").onclick = async () => {
+    const nut = lay("nutTai"), tt = lay("trangThai");
+    nut.disabled = true;
+    try {
+      for (let i = 5; i > 0; i--) {
+        tt.textContent = `Đang tải, vui lòng chờ... (${i} giây)`;
+        await cho(1000);
+      }
+      if (await taiTrucTiep()) {
+        tt.textContent = "";
+        thongBao("Đã tải thành công!");
+      } else {
+        const url = await linkGitHub();
+        bamLink(url, "Rostudio.apk");
+        tt.textContent = "Đã gửi file cho trình duyệt. Xem thanh thông báo để biết khi nào tải xong. ";
+        const lai = document.createElement("a");
+        lai.href = url;
+        lai.textContent = "Chưa thấy tải? Bấm vào đây";
+        tt.appendChild(lai);
+        thongBao("Đã bắt đầu tải!");
+      }
+    } catch (e) {
+      const chu = e instanceof TypeError ? "Kiểm tra lại mạng rồi thử lại." : e.message;
+      tt.textContent = "Lỗi: " + chu;
+      thongBao("Không tải được! " + chu);
+    }
+    nut.disabled = false;
+  };
 
   // Đổi giao diện
   function doiMau(ten) {
