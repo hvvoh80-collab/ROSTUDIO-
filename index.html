@@ -68,6 +68,27 @@
   .khung { padding-bottom: 90px; }
   footer { padding-bottom: 90px; }
 
+  /* Tài khoản và hộp thoại */
+  .thanh { padding-right: 72px; }
+  .nut-tk { position: fixed; top: 9px; right: 14px; z-index: 4; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--vien); background: var(--the); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 20px; font-weight: 800; }
+  .nut-tk.da-vao { border-color: #3ddc84; border-width: 3px; }
+  .nut-tk svg { width: 26px; height: 26px; fill: currentColor; }
+  .nut-tk img { width: 100%; height: 100%; object-fit: cover; }
+  .lop { position: fixed; inset: 0; z-index: 6; background: #000a; display: none; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; }
+  .lop.mo { display: flex; }
+  .hop { position: relative; width: min(360px, 100%); margin: auto; text-align: center; background: var(--thanh); border: 2px solid var(--nhan); border-radius: 22px; padding: 24px 20px; box-shadow: 0 20px 60px #0009; animation: hien .25s; }
+  .hop h2 { font-size: 22px; }
+  .hop input { width: 100%; margin-bottom: 12px; padding: 13px; font-size: 16px; border-radius: 12px; border: 2px solid var(--vien); background: var(--the); color: var(--chu); }
+  .hop input:focus { outline: none; border-color: var(--nhan); }
+  .hop .nut, .nut-phu { width: 100%; margin-bottom: 10px; padding: 13px; font-size: 16px; }
+  .nut-phu { display: block; background: var(--the); border: 2px solid var(--vien); border-radius: 40px; font-weight: 700; }
+  .nut-phu:disabled { opacity: .6; }
+  .nut-dong { position: absolute; top: 8px; right: 12px; background: none; border: none; font-size: 22px; }
+  #loiTk { color: #ff7a8a; min-height: 24px; margin: 0; font-size: 14px; }
+  .hai-nut { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hai-nut > * { margin: 0 !important; }
+  [hidden] { display: none !important; }
+
   /* iPad, laptop, PC */
   @media (min-width: 768px) {
     section { max-width: 960px; }
@@ -141,11 +162,50 @@
 <footer>Robert © 2026</footer>
 
 <button class="discord" id="nutDiscord" aria-label="Discord"><img alt="Discord" src="data:image/png;base64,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"></button>
+<button class="nut-tk" id="nutTk" aria-label="Tài khoản"></button>
+
+<div class="lop" id="lopTk">
+  <div class="hop" role="dialog" aria-modal="true" aria-label="Tài khoản">
+    <button class="nut-dong" id="dongTk" aria-label="Đóng">✕</button>
+    <form id="formTk" novalidate>
+      <h2>Đăng nhập</h2>
+      <input id="gmail" type="email" placeholder="Gmail" autocomplete="username">
+      <input id="matKhau" type="password" placeholder="Mật khẩu" autocomplete="current-password">
+      <button class="nut" type="submit">Đăng nhập</button>
+      <button class="nut-phu" type="button" id="nutGoogle">🔵 Đăng nhập bằng Google</button>
+      <button class="nut-phu" type="button" id="nutTao">Tạo tài khoản mới</button>
+    </form>
+    <div id="khungRa" hidden>
+      <h2>Tài khoản</h2>
+      <p>Bạn đang đăng nhập:</p>
+      <p id="tenTk"></p>
+      <button class="nut" type="button" id="nutRa">Đăng xuất</button>
+    </div>
+    <p id="loiTk" role="alert"></p>
+  </div>
+</div>
+
+<div class="lop" id="lopDc">
+  <div class="hop" role="dialog" aria-modal="true" aria-label="Discord">
+    <h2>Discord Rostudio</h2>
+    <p>Bạn có muốn rời khỏi trang web này?</p>
+    <div class="hai-nut">
+      <button class="nut-phu" type="button" id="dcKhong">Không</button>
+      <a class="nut" href="https://discord.gg/aZRt6GAmKW">Có</a>
+    </div>
+  </div>
+</div>
+
 <div class="thong-bao" id="thongBao" role="alert"></div>
 
 <script>
   // THÔNG TIN CẬP NHẬT. Bản phát hành mới trên GitHub (tag dạng V2.0) sẽ tự thêm vào.
   const CAP_NHAT = {
+    "6.0": `- Đăng nhập bằng Gmail và mật khẩu
+- Đăng nhập bằng Google
+- Tạo tài khoản và đăng xuất
+- Nút tài khoản ở góc trên bên phải
+- Nút Discord dẫn đến máy chủ Rostudio`,
     "1.0": `- Phiên bản đầu tiên của Rostudio`,
     "1.5": `Cập nhật trang web:
 - Thêm nút Discord
@@ -238,7 +298,9 @@
     henTat = setTimeout(() => o.classList.remove("mo"), 3000);
   }
   lay("thongBao").onclick = () => lay("thongBao").classList.remove("mo");
-  lay("nutDiscord").onclick = () => thongBao("Hiện tại chưa có Discord. Vui lòng chờ cho đến khi chúng tôi có Discord!");
+  lay("nutDiscord").onclick = () => lay("lopDc").classList.add("mo");
+  lay("dcKhong").onclick = () => lay("lopDc").classList.remove("mo");
+  lay("lopDc").querySelector("a").onclick = () => lay("lopDc").classList.remove("mo");
 
   // Tải Rostudio
   const cho = ms => new Promise(xong => setTimeout(xong, ms));
@@ -334,6 +396,97 @@
   let daLuu = "Đêm xanh";
   try { daLuu = localStorage.getItem("giaoDien") || daLuu; } catch (e) {}
   doiMau(daLuu);
+</script>
+<script type="module">
+  const CAU_HINH = {
+    apiKey: "AIzaSyAO5lZGIB3uRiyZdB9gAbht2OEhNfvEbWI",
+    authDomain: "trang-web-robert-studio.firebaseapp.com",
+    projectId: "trang-web-robert-studio",
+    storageBucket: "trang-web-robert-studio.firebasestorage.app",
+    messagingSenderId: "876710028148",
+    appId: "1:876710028148:web:0d34cc7295b1fb186d8221",
+    measurementId: "G-8BYW66ZBKV"
+  };
+  const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
+  const HINH_NGUOI = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c0-5 4-7 9-7s9 2 9 7z"/></svg>';
+  const nutTk = lay("nutTk"), loi = lay("loiTk");
+  const LOI = {
+    "auth/invalid-credential": "Sai Gmail hoặc mật khẩu.",
+    "auth/invalid-email": "Gmail không đúng định dạng.",
+    "auth/email-already-in-use": "Gmail này đã có tài khoản. Hãy bấm Đăng nhập.",
+    "auth/weak-password": "Mật khẩu cần ít nhất 6 ký tự.",
+    "auth/too-many-requests": "Thử quá nhiều lần. Đợi một lát rồi thử lại.",
+    "auth/network-request-failed": "Kiểm tra lại mạng.",
+    "auth/popup-blocked": "Trình duyệt đã chặn cửa sổ Google. Hãy cho phép cửa sổ bật lên.",
+    "auth/popup-closed-by-user": "Bạn đã đóng cửa sổ Google.",
+    "auth/operation-not-allowed": "Cách đăng nhập này chưa được bật trong Firebase.",
+    "auth/unauthorized-domain": "Tên miền này chưa được cho phép trong Firebase."
+  };
+
+  nutTk.innerHTML = HINH_NGUOI;
+  nutTk.onclick = () => { if (!lay("nutGoogle").disabled) loi.textContent = ""; lay("lopTk").classList.add("mo"); };
+  lay("dongTk").onclick = () => lay("lopTk").classList.remove("mo");
+  lay("formTk").onsubmit = e => e.preventDefault();
+
+  const nutForm = [...lay("formTk").querySelectorAll("button"), lay("nutRa")];
+  const khoa = k => nutForm.forEach(n => n.disabled = k);
+  khoa(true);
+  loi.textContent = "Đang kết nối...";
+
+  try {
+    const [{ initializeApp }, fb] = await Promise.all([
+      import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js")
+    ]);
+    const auth = fb.getAuth(initializeApp(CAU_HINH));
+    auth.languageCode = "vi";
+    khoa(false);
+    loi.textContent = "";
+
+    fb.onAuthStateChanged(auth, ng => {
+      nutTk.classList.toggle("da-vao", !!ng);
+      lay("formTk").hidden = !!ng;
+      lay("khungRa").hidden = !ng;
+      lay("tenTk").textContent = ng ? (ng.displayName || ng.email) : "";
+      if (!ng) { nutTk.innerHTML = HINH_NGUOI; return; }
+      const chuDau = (ng.displayName || ng.email || "?")[0].toUpperCase();
+      nutTk.textContent = chuDau;
+      if (ng.photoURL) {
+        const anh = new Image();
+        anh.alt = "";
+        anh.referrerPolicy = "no-referrer";
+        anh.onload = () => { if (auth.currentUser === ng) nutTk.replaceChildren(anh); };
+        anh.src = ng.photoURL;
+      }
+    });
+
+    async function lam(viec, baoXong) {
+      loi.textContent = "";
+      khoa(true);
+      try {
+        await viec();
+        lay("matKhau").value = "";
+        lay("lopTk").classList.remove("mo");
+        thongBao(baoXong);
+      } catch (e) {
+        loi.textContent = LOI[e.code] || "Không thành công (" + (e.code || "lỗi") + ").";
+        thongBao("Thất bại! " + loi.textContent);
+      }
+      khoa(false);
+    }
+
+    function voiGmail(ham, baoXong) {
+      const gmail = lay("gmail").value.trim(), mk = lay("matKhau").value;
+      if (!gmail || !mk) { loi.textContent = "Hãy nhập Gmail và mật khẩu."; return; }
+      lam(() => ham(auth, gmail, mk), baoXong);
+    }
+
+    lay("formTk").onsubmit = e => { e.preventDefault(); voiGmail(fb.signInWithEmailAndPassword, "Đăng nhập thành công!"); };
+    lay("nutTao").onclick = () => voiGmail(fb.createUserWithEmailAndPassword, "Đã tạo tài khoản!");
+    lay("nutGoogle").onclick = () => lam(() => fb.signInWithPopup(auth, new fb.GoogleAuthProvider()), "Đăng nhập thành công!");
+    lay("nutRa").onclick = () => lam(() => fb.signOut(auth), "Đã đăng xuất!");
+  } catch (e) {
+    loi.textContent = "Không kết nối được Firebase. Kiểm tra mạng rồi tải lại trang.";
+  }
 </script>
 </body>
 </html>
