@@ -95,6 +95,13 @@
   .luoi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .thanh, .the, .muc { transition: background-color .6s, border-color .6s, color .6s; }
 
+  .ho-tro { border: 2px solid var(--nhan); margin-bottom: 24px; padding: 14px; }
+
+  /* Màn hình báo lỗi */
+  #lopLoi { z-index: 8; background: #000d; }
+  #lopLoi .hop { border-color: #ff5a6e; }
+  #lopLoi h2 { color: #ff7a8a; font-size: 30px; }
+
   /* iPad, laptop, PC */
   @media (min-width: 768px) {
     section { max-width: 960px; }
@@ -162,6 +169,7 @@
 </div>
 
 <section class="dau">
+  <div class="the ho-tro">📱 <b>Thiết bị hỗ trợ: chỉ Android</b><br>✅ Android &nbsp; ❌ iPhone, iPad &nbsp; ❌ PC, Mac</div>
   <h1>Xin chào! Đây là nơi về thông tin Rostudio nhé 👋</h1>
   <p>Rostudio là một ứng dụng làm game trên Robert, nơi mà các bạn có thể tạo ra một con game của riêng mình.</p>
   <p>Kéo xuống dưới để tải Rostudio nhé!</p>
@@ -223,6 +231,14 @@
 </div>
 
 <div class="thong-bao" id="thongBao" role="alert"></div>
+
+<div class="lop" id="lopLoi">
+  <div class="hop" role="alertdialog" aria-modal="true" aria-labelledby="tenLoi">
+    <h2 id="tenLoi"></h2>
+    <p id="chuLoi"></p>
+    <button class="nut" type="button" id="nutLoi"></button>
+  </div>
+</div>
 
 <script>
   // THÔNG TIN CẬP NHẬT. Bản phát hành mới trên GitHub (tag dạng V2.0) sẽ tự thêm vào.
@@ -350,6 +366,7 @@
     if (!r.ok || (r.headers.get("content-type") || "").includes("text/html")) return false;
     lay("trangThai").textContent = "Đang nhận file, vui lòng chờ...";
     const file = await r.blob();   // lỗi giữa chừng sẽ báo lỗi
+    kiemTraThoat();
     const url = URL.createObjectURL(file);
     bamLink(url, "Rostudio.apk");
     setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -370,16 +387,21 @@
   lay("nutTai").onclick = async () => {
     const nut = lay("nutTai"), tt = lay("trangThai");
     nut.disabled = true;
+    dangTai = true;
+    biThoat = false;
+    nhoDangTai("1");
     try {
       for (let i = 5; i > 0; i--) {
         tt.textContent = `Đang tải, vui lòng chờ... (${i} giây)`;
         await cho(1000);
+        kiemTraThoat();
       }
       if (await taiTrucTiep()) {
         tt.textContent = "";
         thongBao("Đã tải thành công!");
       } else {
         const url = await linkGitHub();
+        kiemTraThoat();
         bamLink(url, "Rostudio.apk");
         tt.textContent = "Đã gửi file cho trình duyệt. Xem thanh thông báo để biết khi nào tải xong. ";
         const lai = document.createElement("a");
@@ -389,12 +411,91 @@
         thongBao("Đã bắt đầu tải!");
       }
     } catch (e) {
+      if (e === DA_THOAT) {
+        tt.textContent = "";
+      } else {
       const chu = e instanceof TypeError ? "Kiểm tra lại mạng rồi thử lại." : e.message;
       tt.textContent = "Lỗi: " + chu;
       thongBao("Không tải được! " + chu);
+      }
     }
+    dangTai = false;
+    nhoDangTai("");
     nut.disabled = false;
   };
+
+  // Màn hình lỗi (7: đổi/mất mạng, 9: thoát khi đang tải, 10: VPN)
+  let loiHien = 0;
+  function hienLoi(so, chu, chuNut) {
+    if (loiHien === 10 && so !== 10) return;   // lỗi VPN được ưu tiên
+    loiHien = so;
+    lay("tenLoi").textContent = "⚠️ Lỗi " + so;
+    lay("chuLoi").textContent = chu;
+    lay("nutLoi").textContent = chuNut;
+    lay("lopLoi").classList.add("mo");
+  }
+  function dongLoi() { loiHien = 0; lay("lopLoi").classList.remove("mo"); }
+
+  // Lỗi 10: VPN. Đoán bằng cách so múi giờ của máy với nước của địa chỉ mạng
+  async function coVpn() {
+    try {
+      const r = await fetch("https://www.cloudflare.com/cdn-cgi/trace", { cache: "no-store" });
+      const t = await r.text();
+      const nuoc = (/^loc=(\w+)$/m.exec(t) || [])[1];
+      const gio = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const mayOVN = gio === "Asia/Saigon" || gio === "Asia/Ho_Chi_Minh";
+      return /^warp=(on|plus)$/m.test(t) || (mayOVN && !!nuoc && nuoc !== "VN");
+    } catch (e) { return null; }   // không kiểm tra được thì không chặn
+  }
+  async function kiemTraVpn() {
+    const vpn = await coVpn();
+    if (vpn) hienLoi(10, "Bạn đang dùng VPN. Muốn vào trang web phải tắt VPN.", "Đã tắt VPN, thử lại");
+    else if (vpn === false && loiHien === 10) dongLoi();
+    return vpn;
+  }
+
+  // Lỗi 7: mất mạng hoặc đổi sang mạng khác
+  const mang = navigator.connection;
+  let loaiMang = mang && mang.type;
+  const loiMang = chu => hienLoi(7, chu, "Thử lại");
+  addEventListener("offline", () => loiMang("Mất mạng. Hãy kiểm tra Wi-Fi hoặc 4G."));
+  addEventListener("online", kiemTraVpn);
+  if (mang) mang.addEventListener("change", () => {
+    if (mang.type === loaiMang) return;   // chỉ tốc độ thay đổi thì bỏ qua
+    loaiMang = mang.type;
+    loiMang("Mạng của bạn vừa thay đổi. Bấm Thử lại để tiếp tục.");
+    kiemTraVpn();
+  });
+
+  // Lỗi 9: thoát ra khi đang tải rồi vào lại
+  const DA_THOAT = {};
+  let dangTai = false, biThoat = false;
+  const nhoDangTai = v => { try { localStorage.setItem("dangTai", v); } catch (e) {} };
+  const loiTai = () => hienLoi(9, "Bạn đã thoát ra khi Rostudio đang tải. Hãy bấm Tải Rostudio lại.", "Đã hiểu");
+  function kiemTraThoat() { if (biThoat) throw DA_THOAT; }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      if (dangTai) biThoat = true;
+    } else {
+      if (biThoat) { biThoat = false; dangTai = false; loiTai(); }
+      kiemTraVpn();
+    }
+  });
+  // Tắt hẳn trang khi đang tải rồi mở lại
+  try { if (localStorage.getItem("dangTai")) { loiTai(); nhoDangTai(""); } } catch (e) {}
+
+  lay("nutLoi").onclick = async () => {
+    if (loiHien === 9) { dongLoi(); lay("tai").scrollIntoView(); return; }
+    if (!navigator.onLine) { loiMang("Vẫn chưa có mạng."); return; }
+    if (loiHien === 10) {
+      lay("chuLoi").textContent = "Đang kiểm tra...";
+      const vpn = await kiemTraVpn();
+      if (vpn === null) lay("chuLoi").textContent = "Chưa kiểm tra được. Hãy thử lại.";
+      return;
+    }
+    dongLoi();
+  };
+  kiemTraVpn();
 
   // Đổi giao diện
   function apMau(mau) {
