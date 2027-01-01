@@ -102,6 +102,8 @@
   #lopLoi .hop { border-color: #ff5a6e; }
   #lopLoi h2 { color: #ff7a8a; font-size: 30px; }
 
+  .cac-nut { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+
   /* iPad, laptop, PC */
   @media (min-width: 768px) {
     section { max-width: 960px; }
@@ -159,17 +161,17 @@
   <div class="khung">
     <div class="the">
       <h2>📱 Thiết bị hỗ trợ</h2>
-      <p>Hiện tại Rostudio chỉ hỗ trợ <b>Android</b> (file APK).</p>
+      <p>Rostudio hỗ trợ <b>Android</b> (file APK) và <b>PC Windows</b> (file EXE).</p>
       <p>✅ Điện thoại, máy tính bảng Android<br>
+         ✅ PC, laptop Windows<br>
          ❌ iPhone, iPad (chưa có bản iOS)<br>
-         ❌ PC, laptop Windows (chưa có bản)<br>
          ❌ MacBook, máy Mac (chưa có bản)</p>
     </div>
   </div>
 </div>
 
 <section class="dau">
-  <div class="the ho-tro">📱 <b>Thiết bị hỗ trợ: chỉ Android</b><br>✅ Android &nbsp; ❌ iPhone, iPad &nbsp; ❌ PC, Mac</div>
+  <div class="the ho-tro">📱 <b>Thiết bị hỗ trợ: Android và PC Windows</b><br>✅ Android &nbsp; ✅ PC Windows &nbsp; ❌ iPhone, iPad, Mac</div>
   <h1>Xin chào! Đây là nơi về thông tin Rostudio nhé 👋</h1>
   <p>Rostudio là một ứng dụng làm game trên Robert, nơi mà các bạn có thể tạo ra một con game của riêng mình.</p>
   <p>Kéo xuống dưới để tải Rostudio nhé!</p>
@@ -187,8 +189,11 @@
 
 <section id="tai">
   <h2>Tải Rostudio</h2>
-  <p>Bấm nút bên dưới để tải về máy. Chỉ hỗ trợ điện thoại Android.</p>
-  <button class="nut" id="nutTai">⬇ Tải Rostudio</button>
+  <p>Chọn đúng bản cho máy của bạn.</p>
+  <div class="cac-nut">
+    <button class="nut nut-tai" data-file="Rostudio.apk">⬇ Tải cho Android</button>
+    <button class="nut nut-tai" data-file="Rostudio.exe">⬇ Tải cho PC (Windows)</button>
+  </div>
   <p id="trangThai" role="status"></p>
 </section>
 
@@ -243,6 +248,8 @@
 <script>
   // THÔNG TIN CẬP NHẬT. Bản phát hành mới trên GitHub (tag dạng V2.0) sẽ tự thêm vào.
   const CAP_NHAT = {
+    "10.0": `- Hỗ trợ PC Windows (Rostudio.exe)
+- Có nút tải riêng cho Android và PC`,
     "6.0": `- Thêm thông tin thiết bị hỗ trợ (Android)
 - Mục VIP Chủ sở hữu: 7 màu giao diện và chế độ tự động chuyển màu
 - Logo YouTube mở thẳng kênh YouTube
@@ -258,7 +265,7 @@
 - Phiên bản mới nhất nằm trên cùng`
   };
   const KHO = "hvvoh80-collab/ROSTUDIO-";
-  const LINK_TAI = `https://github.com/${KHO}/releases/latest/download/Rostudio.apk`;
+  const LINK_TAI = `https://github.com/${KHO}/releases/latest/download/`;
 
   // Màu: nền 1, nền 2, thanh, thẻ, viền, chữ, chữ phụ, màu nhấn 1, màu nhấn 2, chữ trên nút
   const MAU = {
@@ -360,33 +367,34 @@
   }
 
   // Cách 1: file nằm cùng chỗ với trang web -> biết chắc tải xong hay lỗi
-  async function taiTrucTiep() {
+  async function taiTrucTiep(tenFile) {
     let r;
-    try { r = await fetch("Rostudio.apk"); } catch (e) { return false; }
+    try { r = await fetch(tenFile); } catch (e) { return false; }
     if (!r.ok || (r.headers.get("content-type") || "").includes("text/html")) return false;
     lay("trangThai").textContent = "Đang nhận file, vui lòng chờ...";
     const file = await r.blob();   // lỗi giữa chừng sẽ báo lỗi
     kiemTraThoat();
     const url = URL.createObjectURL(file);
-    bamLink(url, "Rostudio.apk");
+    bamLink(url, tenFile);
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     return true;
   }
 
   // Cách 2: file ở GitHub Releases -> kiểm tra có file thật rồi giao cho trình duyệt tải
-  async function linkGitHub() {
+  async function linkGitHub(tenFile) {
     const r = await fetch(`https://api.github.com/repos/${KHO}/releases/latest`);
     if (r.status === 404) throw new Error("Chưa có bản phát hành nào.");
-    if (!r.ok) return LINK_TAI;    // GitHub giới hạn số lần kiểm tra, vẫn thử link
+    if (!r.ok) return LINK_TAI + tenFile;    // GitHub giới hạn số lần kiểm tra, vẫn thử link
     const bp = await r.json();
-    const f = (bp.assets || []).find(x => x.name === "Rostudio.apk");
-    if (!f) throw new Error("Không tìm thấy file Rostudio.apk trong bản phát hành.");
+    const f = (bp.assets || []).find(x => x.name === tenFile);
+    if (!f) throw new Error(`Không tìm thấy file ${tenFile} trong bản phát hành.`);
     return f.browser_download_url;
   }
 
-  lay("nutTai").onclick = async () => {
-    const nut = lay("nutTai"), tt = lay("trangThai");
-    nut.disabled = true;
+  const khoaNutTai = k => tatCa(".nut-tai").forEach(n => n.disabled = k);
+  tatCa(".nut-tai").forEach(nut => nut.onclick = async () => {
+    const tenFile = nut.dataset.file, tt = lay("trangThai");
+    khoaNutTai(true);
     dangTai = true;
     biThoat = false;
     nhoDangTai("1");
@@ -396,13 +404,13 @@
         await cho(1000);
         kiemTraThoat();
       }
-      if (await taiTrucTiep()) {
+      if (await taiTrucTiep(tenFile)) {
         tt.textContent = "";
         thongBao("Đã tải thành công!");
       } else {
-        const url = await linkGitHub();
+        const url = await linkGitHub(tenFile);
         kiemTraThoat();
-        bamLink(url, "Rostudio.apk");
+        bamLink(url, tenFile);
         tt.textContent = "Đã gửi file cho trình duyệt. Xem thanh thông báo để biết khi nào tải xong. ";
         const lai = document.createElement("a");
         lai.href = url;
@@ -421,8 +429,8 @@
     }
     dangTai = false;
     nhoDangTai("");
-    nut.disabled = false;
-  };
+    khoaNutTai(false);
+  });
 
   // Màn hình lỗi (7: đổi/mất mạng, 9: thoát khi đang tải, 10: VPN)
   let loiHien = 0;
