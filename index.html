@@ -248,6 +248,7 @@
 <script>
   // THÔNG TIN CẬP NHẬT. Bản phát hành mới trên GitHub (tag dạng V2.0) sẽ tự thêm vào.
   const CAP_NHAT = {
+    "12.0": `- Bản Rostudio mới cho Android và PC`,
     "10.0": `- Hỗ trợ PC Windows (Rostudio.exe)
 - Có nút tải riêng cho Android và PC`,
     "6.0": `- Thêm thông tin thiết bị hỗ trợ (Android)
@@ -381,10 +382,7 @@
   }
 
   // Cách 2: file ở GitHub Releases -> kiểm tra có file thật rồi giao cho trình duyệt tải
-  // Link Android cố định. Ra bản mới thì đổi V10 ở đây
-  const LINK_ANDROID = `https://github.com/${KHO}/releases/download/V10/Rostudio.apk`;
   async function linkGitHub(tenFile) {
-    if (tenFile === "Rostudio.apk") return LINK_ANDROID;
     const r = await fetch(`https://api.github.com/repos/${KHO}/releases/latest`);
     if (r.status === 404) throw new Error("Chưa có bản phát hành nào.");
     if (!r.ok) return LINK_TAI + tenFile;    // GitHub giới hạn số lần kiểm tra, vẫn thử link
